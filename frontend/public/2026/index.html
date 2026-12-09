@@ -22,12 +22,18 @@
 </style>
 <script>
   window.GAME = true;
-  window.GAME_PORT = innerHeight > innerWidth * 1.05;
-  { const w = GAME_PORT ? 1080 : 1920, h = GAME_PORT ? 1350 : 1080;
+  // Layout for the current window: portrait (4:5 frame, taller on phones) or landscape (16:9), and drawing resolution.
+  window.gameLayout = () => {
+    const port = innerHeight > innerWidth * 1.05, w = port ? 1080 : 1920, h = port ? 1350 : 1080;
     // fill a taller screen with extra paper above and below (up to about 9:16)
     const hc = Math.round(Math.min(h * 1.8, Math.max(h, w * innerHeight / innerWidth)));
     const k = Math.min(innerWidth / w, innerHeight / hc);
-    window.GAME_SS = Math.min(1.25, Math.max(0.5, k * (devicePixelRatio || 1))); window.GAME_FIT = [w, hc]; window.GAME_HC = hc; }
+    return { port, w, h, hc, ss: Math.min(1.25, Math.max(0.5, k * (devicePixelRatio || 1))) };
+  };
+  { const L = gameLayout(); window.GAME_LAYOUT = L; window.GAME_PORT = L.port; window.GAME_SS = L.ss; window.GAME_FIT = [L.w, L.hc]; window.GAME_HC = L.hc; }
+  // After a re-layout reload: where the rider was and what was playing
+  try { const r = JSON.parse(sessionStorage.getItem('game2026') || 'null'); sessionStorage.removeItem('game2026');
+    if (r && Date.now() - r.at < 15000) window.GAME_RESUME = r; } catch (e) { }
   window.FONTS_READY = Promise.race([
     Promise.all(['800 40px Nunito', '40px "Patrick Hand"', '40px "Special Elite"'].map(f => document.fonts.load(f).catch(() => 0))),
     new Promise(r => setTimeout(r, 2500))]);
@@ -42,7 +48,20 @@
   // fit the canvas to the window, keeping its shape
   const fitCanvas = () => { const [w, h] = GAME_FIT, k = Math.min(innerWidth / w, innerHeight / h), c = document.getElementById('c');
     c.style.width = w * k + 'px'; c.style.height = h * k + 'px'; };
-  fitCanvas(); addEventListener('resize', fitCanvas);
+  fitCanvas();
+  // React to the window changing shape (rotating a phone, resizing a browser): small changes just re-fit;
+  // a switch between portrait and landscape, or a big size change, reloads into the new layout where you were.
+  const COARSE = matchMedia('(pointer: coarse)').matches;
+  let rt = 0;
+  addEventListener('resize', () => { fitCanvas(); clearTimeout(rt); rt = setTimeout(() => {
+    const A = GAME_LAYOUT, B = gameLayout(), r = B.ss / A.ss;
+    const big = B.port !== A.port || (!COARSE && (Math.abs(B.hc - A.hc) > A.h * 0.08 || r > 1.3 || r < 0.75));
+    if (!big) return;
+    const au = document.getElementById('au');
+    sessionStorage.setItem('game2026', JSON.stringify({ at: Date.now(), px: window.gameDebug ? gameDebug.target : null,
+      started: !document.getElementById('start'), song: au && au.src ? si : null, time: au ? au.currentTime : 0, playing: !!au && !au.paused }));
+    location.reload();
+  }, 300); });
 
   // music: three songs, played in a loop
   const SONGS = [['song.mp3', 'concrete hearts, plastic wars'], ['song2.mp3', 'turn it off'], ['song3.mp3', 'polaroids']];
@@ -60,6 +79,12 @@
   window.gameMoved = () => {};
   // ?embed: shown inside viz-vibes, whose own player plays the music
   if (new URLSearchParams(location.search).has('embed')) { document.getElementById('start').remove(); document.getElementById('au').remove(); }
+  else if (window.GAME_RESUME && GAME_RESUME.started) {  // back after a re-layout: skip the start screen, pick the song back up
+    const R = GAME_RESUME; document.getElementById('start').remove(); document.getElementById('music').style.display = 'flex';
+    if (R.song == null) { now.textContent = '♪ off'; mute.textContent = 'play'; }
+    else { si = R.song; au.src = SONGS[si][0]; au.currentTime = R.time || 0; now.textContent = '♪ ' + SONGS[si][1]; mute.textContent = 'play';
+      if (R.playing) au.play().then(() => mute.textContent = 'pause').catch(() => {}); }
+  }
 </script>
 <script src="anim.js"></script><script src="wc.js"></script><script src="game.js"></script>
 </body></html>

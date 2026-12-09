@@ -144,6 +144,7 @@ G.time = n => { const t0 = performance.now(); for (let i = 0; i < n; i++) draw(n
 window.gameStart = () => {
   if (cv.height !== Math.round(HC * SS)) cv.height = Math.round(HC * SS);
   G.px = G.target = X0 - 5;
+  const R = window.GAME_RESUME; if (R && typeof R.px === 'number') { G.px = G.target = Math.max(X0 - 5, Math.min(X1 + 9, R.px)); G.moved = 9; }
   SLOTS.forEach(s => { s.a = -1e9; s.b = -1e9; });
   addEventListener('wheel', e => { e.preventDefault(); nudge(e.deltaY * (e.deltaMode === 1 ? 0.4 : 0.014)); }, { passive: false });
   let ty = null;
