@@ -58,6 +58,8 @@
   document.getElementById('go').onclick = () => begin(true);
   document.getElementById('quiet').onclick = () => begin(false);
   window.gameMoved = () => {};
+  // ?embed: shown inside viz-vibes, whose own player plays the music
+  if (new URLSearchParams(location.search).has('embed')) { document.getElementById('start').remove(); document.getElementById('au').remove(); }
 </script>
 <script src="anim.js"></script><script src="wc.js"></script><script src="game.js"></script>
 </body></html>

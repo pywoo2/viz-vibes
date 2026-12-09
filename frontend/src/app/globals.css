@@ -564,7 +564,8 @@ body {
 #main-area:has(.about-view),
 #main-area:has(.notes-view),
 #main-area:has(.counting-view),
-#main-area:has(.parachute-view) {
+#main-area:has(.parachute-view),
+#main-area:has(.game-view) {
   pointer-events: auto;
 }
 
@@ -4068,4 +4069,18 @@ body {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* ========== 2026 GAME VIEW ========== */
+.game-view {
+  position: absolute;
+  inset: 0;
+  background: #F7F2E9;
+}
+
+.game-frame {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
 }

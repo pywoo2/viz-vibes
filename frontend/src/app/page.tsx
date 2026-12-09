@@ -15,9 +15,10 @@ import NotesView from '../components/NotesView';
 import Pet from '../components/Pet';
 import CountingView from '../components/CountingView';
 import ParachuteView from '../components/ParachuteView';
+import GameView from '../components/GameView';
 import { posts } from '../lib/posts';
 
-type ViewMode = 'visualizer' | 'blog' | 'about' | 'notes' | 'pet' | 'counting' | 'parachute';
+type ViewMode = 'visualizer' | 'blog' | 'about' | 'notes' | 'pet' | 'counting' | 'parachute' | '2026';
 
 function parseHash(hash: string): { view: ViewMode; blogSlug: string | null } {
   const h = hash.replace('#', '');
@@ -29,7 +30,7 @@ function parseHash(hash: string): { view: ViewMode; blogSlug: string | null } {
     }
     return { view: 'blog', blogSlug: null };
   }
-  const validViews: ViewMode[] = ['visualizer', 'blog', 'about', 'notes', 'pet', 'counting', 'parachute'];
+  const validViews: ViewMode[] = ['visualizer', 'blog', 'about', 'notes', 'pet', 'counting', 'parachute', '2026'];
   if (validViews.includes(h as ViewMode)) return { view: h as ViewMode, blogSlug: null };
   return { view: 'visualizer', blogSlug: null };
 }
@@ -292,7 +293,7 @@ export default function Home() {
       <div id="main-area">
         <div className="ai-disclaimer">all music was created using ai</div>
         <div className="view-toggle-pill">
-          {(['visualizer', 'notes', 'pet', 'counting', 'parachute', 'blog', 'about'] as ViewMode[]).map((view) => (
+          {(['visualizer', 'notes', 'pet', 'counting', 'parachute', '2026', 'blog', 'about'] as ViewMode[]).map((view) => (
             <button
               key={view}
               className={`view-toggle-option ${activeView === view ? 'active' : ''}`}
@@ -308,6 +309,7 @@ export default function Home() {
         {activeView === 'pet' && <Pet />}
         {activeView === 'counting' && <CountingView />}
         {activeView === 'parachute' && <ParachuteView />}
+        {activeView === '2026' && <GameView />}
       </div>
 
       <PlayerBar
