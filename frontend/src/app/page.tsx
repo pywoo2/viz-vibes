@@ -62,6 +62,32 @@ export default function Home() {
   const drawerTouchCurrentY = useRef<number | null>(null);
   const touchStartRef = useRef<number>(0);
   const tracksPillRef = useRef<HTMLButtonElement>(null);
+  const viewPillRef = useRef<HTMLDivElement>(null);
+
+  // On narrow screens the view tabs scroll sideways: keep the active one in view
+  // (when the view changes and when the bar is resized), and fade the edges that have tabs hidden past them.
+  const centerActiveTab = useCallback((smooth: boolean) => {
+    const pill = viewPillRef.current;
+    const btn = pill?.querySelector<HTMLElement>('.view-toggle-option.active');
+    if (!pill || !btn || pill.scrollWidth <= pill.clientWidth) return;
+    pill.scrollTo({ left: btn.offsetLeft - (pill.clientWidth - btn.offsetWidth) / 2, behavior: smooth ? 'smooth' : 'auto' });
+  }, []);
+
+  useEffect(() => { centerActiveTab(true); }, [activeView, centerActiveTab]);
+
+  useEffect(() => {
+    const pill = viewPillRef.current;
+    if (!pill) return;
+    const update = () => {
+      pill.classList.toggle('more-left', pill.scrollLeft > 2);
+      pill.classList.toggle('more-right', pill.scrollLeft + pill.clientWidth < pill.scrollWidth - 2);
+    };
+    const ro = new ResizeObserver(() => { centerActiveTab(false); update(); });
+    ro.observe(pill);
+    pill.addEventListener('scroll', update, { passive: true });
+    update();
+    return () => { pill.removeEventListener('scroll', update); ro.disconnect(); };
+  }, [centerActiveTab]);
 
   // Sync URL hash with view/blog state
   useEffect(() => {
@@ -292,7 +318,15 @@ export default function Home() {
 
       <div id="main-area">
         <div className="ai-disclaimer">all music was created using ai</div>
-        <div className="view-toggle-pill">
+        <div
+          className="view-toggle-pill"
+          ref={viewPillRef}
+          onWheel={(e) => {
+            // let a plain mouse wheel scroll the tabs sideways when they overflow
+            const pill = e.currentTarget;
+            if (pill.scrollWidth > pill.clientWidth && Math.abs(e.deltaY) > Math.abs(e.deltaX)) pill.scrollLeft += e.deltaY;
+          }}
+        >
           {(['visualizer', 'notes', 'pet', 'counting', 'parachute', '2026', 'blog', 'about'] as ViewMode[]).map((view) => (
             <button
               key={view}

@@ -2295,8 +2295,16 @@ body {
 .view-toggle-pill {
   position: absolute;
   top: 30px;
-  left: 50%;
-  transform: translateX(-50%);
+  /* centered across the full width (left: 50% would cap it at half the width and wrap the labels) */
+  left: 0;
+  right: 0;
+  margin: 0 auto;
+  width: max-content;
+  max-width: calc(100% - 24px);
+  /* when the tabs don't fit, they scroll sideways */
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
   z-index: 50;
   display: flex;
   gap: 2px;
@@ -2309,7 +2317,29 @@ body {
   pointer-events: auto;
 }
 
+.view-toggle-pill::-webkit-scrollbar {
+  display: none;
+}
+
+/* fade whichever edge has more tabs hidden past it */
+.view-toggle-pill.more-left {
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 28px);
+  mask-image: linear-gradient(to right, transparent 0, #000 28px);
+}
+
+.view-toggle-pill.more-right {
+  -webkit-mask-image: linear-gradient(to left, transparent 0, #000 28px);
+  mask-image: linear-gradient(to left, transparent 0, #000 28px);
+}
+
+.view-toggle-pill.more-left.more-right {
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 28px, #000 calc(100% - 28px), transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0, #000 28px, #000 calc(100% - 28px), transparent 100%);
+}
+
 .view-toggle-option {
+  flex-shrink: 0;
+  white-space: nowrap;
   padding: 6px 18px;
   border-radius: 16px;
   border: none;
