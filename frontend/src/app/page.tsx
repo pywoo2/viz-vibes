@@ -20,6 +20,9 @@ import { posts } from '../lib/posts';
 
 type ViewMode = 'visualizer' | 'blog' | 'about' | 'notes' | 'pet' | 'counting' | 'parachute' | '2026';
 
+const VIEW_TABS: ViewMode[] = ['visualizer', 'notes', 'pet', 'counting', 'parachute', '2026', 'blog', 'about'];
+const viewLabel = (view: ViewMode) => (view === 'notes' ? 'leave a note' : view);
+
 function parseHash(hash: string): { view: ViewMode; blogSlug: string | null } {
   const h = hash.replace('#', '');
   if (!h) return { view: 'visualizer', blogSlug: null };
@@ -58,6 +61,7 @@ export default function Home() {
   const [showWarning, setShowWarning] = useState(true);
   const [notesRefreshKey, setNotesRefreshKey] = useState(0);
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
+  const [viewMenuOpen, setViewMenuOpen] = useState(false);
   const drawerTouchStartY = useRef<number | null>(null);
   const drawerTouchCurrentY = useRef<number | null>(null);
   const touchStartRef = useRef<number>(0);
@@ -327,15 +331,44 @@ export default function Home() {
             if (pill.scrollWidth > pill.clientWidth && Math.abs(e.deltaY) > Math.abs(e.deltaX)) pill.scrollLeft += e.deltaY;
           }}
         >
-          {(['visualizer', 'notes', 'pet', 'counting', 'parachute', '2026', 'blog', 'about'] as ViewMode[]).map((view) => (
+          {VIEW_TABS.map((view) => (
             <button
               key={view}
               className={`view-toggle-option ${activeView === view ? 'active' : ''}`}
               onClick={() => handleViewChange(view)}
             >
-              {view === 'notes' ? 'leave a note' : view}
+              {viewLabel(view)}
             </button>
           ))}
+        </div>
+        {/* On phones the tabs collapse into a dropdown showing the current view */}
+        <div className={`view-dropdown ${viewMenuOpen ? 'open' : ''}`}>
+          <button
+            className="view-dropdown-btn"
+            aria-haspopup="menu"
+            aria-expanded={viewMenuOpen}
+            onClick={() => setViewMenuOpen((o) => !o)}
+          >
+            {viewLabel(activeView)}
+            <span className="view-dropdown-caret" aria-hidden>&#9662;</span>
+          </button>
+          {viewMenuOpen && (
+            <>
+              <button className="view-dropdown-backdrop" aria-label="Close menu" onClick={() => setViewMenuOpen(false)} />
+              <div className="view-dropdown-menu" role="menu">
+                {VIEW_TABS.map((view) => (
+                  <button
+                    key={view}
+                    role="menuitem"
+                    className={`view-dropdown-option ${activeView === view ? 'active' : ''}`}
+                    onClick={() => { handleViewChange(view); setViewMenuOpen(false); }}
+                  >
+                    {viewLabel(view)}
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
         </div>
         {activeView === 'blog' && <BlogView initialSlug={blogSlug} onPostChange={setBlogSlug} />}
         {activeView === 'about' && <AboutView />}

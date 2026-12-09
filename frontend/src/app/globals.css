@@ -4114,3 +4114,111 @@ body {
   border: 0;
   display: block;
 }
+
+/* ========== VIEW DROPDOWN (phones) ========== */
+.view-dropdown {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .view-toggle-pill {
+    display: none;
+  }
+
+  .view-dropdown {
+    display: block;
+    position: absolute;
+    top: max(12px, env(safe-area-inset-top));
+    left: 0;
+    right: 0;
+    margin: 0 auto;
+    width: max-content;
+    z-index: 60;
+    pointer-events: auto;
+  }
+
+  .view-dropdown-btn {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    border-radius: 20px;
+    background: rgba(0, 0, 0, 0.5);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    backdrop-filter: blur(20px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: var(--fg-bright);
+    font-family: inherit;
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: lowercase;
+    cursor: pointer;
+  }
+
+  .view-dropdown-caret {
+    font-size: 0.6rem;
+    opacity: 0.6;
+    transition: transform 0.2s;
+  }
+
+  .view-dropdown.open .view-dropdown-caret {
+    transform: rotate(180deg);
+  }
+
+  .view-dropdown-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    border: none;
+    background: transparent;
+    cursor: default;
+  }
+
+  .view-dropdown-menu {
+    position: absolute;
+    z-index: 2;
+    top: calc(100% + 6px);
+    left: 50%;
+    transform: translateX(-50%);
+    min-width: 160px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 4px;
+    border-radius: 16px;
+    background: rgba(0, 0, 0, 0.72);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    backdrop-filter: blur(20px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    animation: viewMenuIn 0.15s ease-out;
+  }
+
+  .view-dropdown-option {
+    padding: 10px 16px;
+    border-radius: 12px;
+    border: none;
+    background: none;
+    color: rgba(255, 255, 255, 0.6);
+    font-family: inherit;
+    font-size: 0.78rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: lowercase;
+    text-align: center;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .view-dropdown-option.active {
+    background: rgba(255, 255, 255, 0.12);
+    color: var(--fg-bright);
+  }
+}
+
+@keyframes viewMenuIn {
+  from { opacity: 0; transform: translate(-50%, -4px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
