@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<base href="/2026/">
+<title>2026 AI in review</title>
+<meta name="description" content="Ride the pelican through 2026's viral AI moments.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Patrick+Hand&family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+  html, body { margin: 0; height: 100%; background: #F7F2E9; overflow: hidden; overscroll-behavior: none; touch-action: none; -webkit-user-select: none; user-select: none; }
+  canvas { position: absolute; inset: 0; margin: auto; display: block; }
+  .ui { font-family: Noteworthy, "Chalkboard SE", "Patrick Hand", -apple-system, sans-serif; color: #280016; }
+  #load { position: fixed; inset: 0; display: grid; place-items: center; font-size: 28px; color: rgba(40,0,22,.6); }
+  #start { position: fixed; left: 50%; bottom: max(28px, env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; gap: 10px; z-index: 3; }
+  button.ui { border: 0; cursor: pointer; font-size: 22px; font-weight: 700; padding: 12px 24px; border-radius: 999px; background: #3a0d2a; color: #FFF6EE;
+    box-shadow: 0 3px 0 rgba(40,0,22,.25); transition: transform .15s; white-space: nowrap; }
+  button.ui:hover { transform: translateY(-2px); }
+  button.ui.ghost { background: rgba(255,253,248,.85); color: #3a0d2a; box-shadow: 0 2px 0 rgba(40,0,22,.15); }
+  #music { position: fixed; top: max(14px, env(safe-area-inset-top)); right: 14px; display: none; align-items: center; gap: 8px; z-index: 3; }
+  #music button.ui { font-size: 16px; padding: 8px 14px; }
+  #now { font-size: 16px; background: rgba(255,253,248,.85); padding: 7px 14px; border-radius: 999px; max-width: 46vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+</style>
+<script>
+  window.GAME = true;
+  window.GAME_PORT = innerHeight > innerWidth * 1.05;
+  { const w = GAME_PORT ? 1080 : 1920, h = GAME_PORT ? 1350 : 1080;
+    // fill a taller screen with extra paper above and below (up to about 9:16)
+    const hc = Math.round(Math.min(h * 1.8, Math.max(h, w * innerHeight / innerWidth)));
+    const k = Math.min(innerWidth / w, innerHeight / hc);
+    window.GAME_SS = Math.min(1.25, Math.max(0.5, k * (devicePixelRatio || 1))); window.GAME_FIT = [w, hc]; window.GAME_HC = hc; }
+  window.FONTS_READY = Promise.race([
+    Promise.all(['800 40px Nunito', '40px "Patrick Hand"', '40px "Special Elite"'].map(f => document.fonts.load(f).catch(() => 0))),
+    new Promise(r => setTimeout(r, 2500))]);
+</script>
+</head><body>
+<canvas id="c"></canvas>
+<div id="load" class="ui">loading 2026…</div>
+<div id="start"><button class="ui" id="go">▶ Start riding</button><button class="ui ghost" id="quiet">no music</button></div>
+<div id="music"><span id="now" class="ui"></span><button class="ui ghost" id="next" title="Next song">next ⏭</button><button class="ui ghost" id="mute">pause</button></div>
+<audio id="au" preload="auto"></audio>
+<script>
+  // fit the canvas to the window, keeping its shape
+  const fitCanvas = () => { const [w, h] = GAME_FIT, k = Math.min(innerWidth / w, innerHeight / h), c = document.getElementById('c');
+    c.style.width = w * k + 'px'; c.style.height = h * k + 'px'; };
+  fitCanvas(); addEventListener('resize', fitCanvas);
+
+  // music: three songs, played in a loop
+  const SONGS = [['song.mp3', 'concrete hearts, plastic wars'], ['song2.mp3', 'turn it off'], ['song3.mp3', 'polaroids']];
+  const au = document.getElementById('au'), now = document.getElementById('now'), mute = document.getElementById('mute');
+  let si = 0;
+  const playSong = i => { si = (i + SONGS.length) % SONGS.length; au.src = SONGS[si][0]; now.textContent = '♪ ' + SONGS[si][1];
+    au.play().then(() => mute.textContent = 'pause').catch(() => { mute.textContent = 'play'; }); };
+  au.addEventListener('ended', () => playSong(si + 1));
+  document.getElementById('next').onclick = () => playSong(si + 1);
+  mute.onclick = () => { if (au.paused) { if (!au.src) playSong(0); else au.play().then(() => mute.textContent = 'pause').catch(() => {}); } else { au.pause(); mute.textContent = 'play'; } };
+  const begin = music => { document.getElementById('start').remove(); document.getElementById('music').style.display = 'flex';
+    if (music) playSong(0); else { now.textContent = '♪ off'; mute.textContent = 'play'; } };
+  document.getElementById('go').onclick = () => begin(true);
+  document.getElementById('quiet').onclick = () => begin(false);
+  window.gameMoved = () => {};
+</script>
+<script src="anim.js"></script><script src="wc.js"></script><script src="game.js"></script>
+</body></html>

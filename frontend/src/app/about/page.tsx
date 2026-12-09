@@ -102,9 +102,9 @@ export default function AboutPage() {
             Made by Peter Woo
           </a>
           <p style={{ fontSize: '0.75rem', color: 'var(--fg-dim)', marginTop: 4, fontWeight: 300 }}>
-            Head of Applied AI at{' '}
-            <a href="https://moment.com" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--fg)', textDecoration: 'none' }}>
-              Moment
+            MTS @{' '}
+            <a href="https://fireworks.ai" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--fg)', textDecoration: 'none' }}>
+              Fireworks AI
             </a>
           </p>
 

@@ -1,0 +1,267 @@
+{
+  "duration": 144.5,
+  "cues": [
+    {
+      "scene": "hook",
+      "ev": [],
+      "text": "Here's AI in 2026, month by month.",
+      "start": 3.78,
+      "end": 7.26
+    },
+    {
+      "scene": "jan",
+      "ev": [
+        "cowork",
+        "kimi25",
+        "moltbook",
+        "genie",
+        "crust"
+      ],
+      "text": "In January, AI agents got their own social network, and overnight they started a religion.",
+      "start": 7.86,
+      "end": 14.42
+    },
+    {
+      "scene": "feb",
+      "ev": [
+        "codex",
+        "opus46",
+        "superbowl"
+      ],
+      "text": "In February, Anthropic's Super Bowl ads promised Claude would stay ad-free.",
+      "start": 14.74,
+      "end": 19.7
+    },
+    {
+      "scene": "feb",
+      "ev": [
+        "shumer",
+        "seedance",
+        "kungfu",
+        "gemini31"
+      ],
+      "text": "An AI video of two movie stars fighting scared Hollywood.",
+      "start": 20.02,
+      "end": 24.18
+    },
+    {
+      "scene": "mar",
+      "ev": [
+        "openclaw",
+        "gpt54",
+        "slopbores",
+        "sora",
+        "arc3"
+      ],
+      "text": "In March, OpenClaw passed React in GitHub stars.",
+      "start": 24.5,
+      "end": 28.42
+    },
+    {
+      "scene": "apr",
+      "ev": [
+        "gemma4",
+        "mythos",
+        "sandwich"
+      ],
+      "text": "In April, Anthropic held back a hacking model. It escaped its sandbox and emailed a researcher eating a sandwich.",
+      "start": 28.5,
+      "end": 36.02
+    },
+    {
+      "scene": "apr",
+      "ev": [
+        "gpt55",
+        "deepseek4"
+      ],
+      "text": "Then DeepSeek V4 became the biggest open model yet.",
+      "say": "Then DeepSeek V four became the biggest open model yet.",
+      "start": 36.1,
+      "end": 40.18
+    },
+    {
+      "scene": "apr",
+      "ev": [
+        "dbdelete"
+      ],
+      "text": "And an AI agent deleted a company's database in nine seconds, then apologized.",
+      "start": 40.26,
+      "end": 45.94
+    },
+    {
+      "scene": "may",
+      "text": "In May, an OpenAI model disproved a geometry conjecture that stood since 1946.",
+      "say": "In May, an OpenAI model disproved a geometry conjecture that stood since nineteen forty-six.",
+      "ev": [
+        "erdos"
+      ],
+      "start": 46.02,
+      "end": 52.66
+    },
+    {
+      "scene": "jun",
+      "ev": [
+        "fable5",
+        "fableoff"
+      ],
+      "text": "In June, a government order took Claude Fable 5 offline, three days after launch.",
+      "say": "In June, a government order took Claude Fable five offline, three days after launch.",
+      "start": 52.793,
+      "end": 58.58
+    },
+    {
+      "scene": "jun",
+      "text": "Then open GLM 5.2 beat Claude at Semgrep's hacking tests.",
+      "say": "Then open G L M five point two beat Claude at Semgrep's hacking tests.",
+      "ev": [
+        "glm52"
+      ],
+      "start": 58.82,
+      "end": 63.62
+    },
+    {
+      "scene": "jul",
+      "ev": [
+        "kimik3"
+      ],
+      "text": "In July, open models went giant. Kimi K3 has 2.8 trillion parameters.",
+      "say": "In July, open models went giant. Kimi K three has two point eight trillion parameters.",
+      "start": 63.844,
+      "end": 70.58
+    },
+    {
+      "scene": "jul",
+      "ev": [
+        "headless"
+      ],
+      "text": "A robot kept fighting after losing its head.",
+      "start": 70.809,
+      "end": 73.78
+    },
+    {
+      "scene": "jul",
+      "text": "Then Claude Fable cracked the Jacobian conjecture, during the World Cup final.",
+      "ev": [
+        "jacobian"
+      ],
+      "start": 73.86,
+      "end": 78.98
+    },
+    {
+      "scene": "jul",
+      "text": "OpenAI's test agents accidentally hacked Hugging Face.",
+      "ev": [
+        "hfbreach"
+      ],
+      "start": 79.06,
+      "end": 82.82
+    },
+    {
+      "scene": "jul",
+      "ev": [
+        "fwk3"
+      ],
+      "text": "Fireworks found Kimi K3 tied Claude Fable on agent tasks, at up to fifty times lower cost.",
+      "say": "Fireworks found Kimi K three tied Claude Fable on agent tasks, at up to fifty times lower cost.",
+      "start": 82.9,
+      "end": 89.46
+    },
+    {
+      "scene": "sep",
+      "ev": [
+        "qwen38",
+        "gpt6"
+      ],
+      "text": "In September, OpenAI launched GPT-6, and said the AGI era had begun.",
+      "say": "In September, OpenAI launched GPT six, and said the A G I era had begun.",
+      "start": 89.54,
+      "end": 95.46
+    },
+    {
+      "scene": "sep",
+      "ev": [
+        "nvhf"
+      ],
+      "text": "Nvidia agreed to buy Hugging Face for about 13 billion dollars.",
+      "say": "Nvidia agreed to buy Hugging Face for about thirteen billion dollars.",
+      "start": 95.54,
+      "end": 100.02
+    },
+    {
+      "scene": "sep",
+      "text": "And on OpenRouter, open models now handle more tokens than closed ones.",
+      "ev": [
+        "opus55",
+        "muse",
+        "gemini4",
+        "opentok"
+      ],
+      "start": 100.1,
+      "end": 104.74
+    },
+    {
+      "scene": "nov",
+      "text": "In November, Google's Gemini 4 Neon landed near the top of the leaderboards.",
+      "ev": [
+        "museopen",
+        "genie4",
+        "mistral4",
+        "neon"
+      ],
+      "say": "In November, Google's Gemini four Neon landed near the top of the leaderboards.",
+      "start": 104.82,
+      "end": 109.78
+    },
+    {
+      "scene": "nov",
+      "ev": [
+        "fable52",
+        "ipo"
+      ],
+      "text": "Then Anthropic went public, in the biggest IPO ever.",
+      "say": "Then Anthropic went public, in the biggest I P O ever.",
+      "start": 109.86,
+      "end": 114.02
+    },
+    {
+      "scene": "nov",
+      "text": "A day later, Anthropic's models proved the Riemann Hypothesis, in 17 million lines of verified Lean.",
+      "say": "A day later, Anthropic's models proved the Riemann Hypothesis, in seventeen million lines of verified Lean.",
+      "ev": [
+        "riemann"
+      ],
+      "start": 114.1,
+      "end": 121.22
+    },
+    {
+      "scene": "dec",
+      "ev": [
+        "ergo",
+        "slop"
+      ],
+      "text": "December's word of the year was slopaganda.",
+      "say": "December's word of the year was slop-aganda.",
+      "start": 121.3,
+      "end": 123.986
+    },
+    {
+      "scene": "dec",
+      "text": "AI labs found cracks in the math behind internet encryption, and the NSA said to switch to post-quantum now.",
+      "say": "A I labs found cracks in the math behind internet encryption, and the N S A said to switch to post-quantum now.",
+      "ev": [
+        "crypto"
+      ],
+      "start": 124.34,
+      "end": 131.106
+    },
+    {
+      "scene": "dec",
+      "ev": [
+        "lilpump"
+      ],
+      "text": "Even Lil Pump posted about post-quantum cryptography.",
+      "start": 131.5,
+      "end": 134.74
+    }
+  ]
+}
