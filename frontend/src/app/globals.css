@@ -565,7 +565,8 @@ body {
 #main-area:has(.notes-view),
 #main-area:has(.counting-view),
 #main-area:has(.parachute-view),
-#main-area:has(.game-view) {
+#main-area:has(.game-view),
+#main-area:has(.puppy-view) {
   pointer-events: auto;
 }
 
@@ -4113,6 +4114,75 @@ body {
   height: 100%;
   border: 0;
   display: block;
+}
+
+/* ========== PUPPY DAYS VIEW ========== */
+.puppy-view {
+  position: relative;
+  z-index: 10;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(40px) saturate(180%);
+  backdrop-filter: blur(40px) saturate(180%);
+}
+
+.puppy-view-card {
+  max-width: 440px;
+  text-align: center;
+}
+
+.puppy-view-art svg {
+  display: block;
+  margin: 0 auto 12px;
+}
+
+.puppy-view-title {
+  font-size: 1.6rem;
+  font-weight: 200;
+  letter-spacing: 0.06em;
+  color: var(--fg-bright);
+  text-transform: lowercase;
+  margin-bottom: 16px;
+}
+
+.puppy-view-blurb {
+  font-size: 0.88rem;
+  font-weight: 300;
+  color: var(--fg);
+  line-height: 1.7;
+  margin-bottom: 28px;
+}
+
+.puppy-view-play {
+  display: inline-block;
+  padding: 12px 44px;
+  border-radius: 999px;
+  background: var(--fg-bright);
+  color: var(--bg, #111);
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: lowercase;
+  text-decoration: none;
+  transition: transform 0.15s ease, opacity 0.15s ease;
+}
+
+.puppy-view-play:hover {
+  transform: scale(1.04);
+}
+
+.puppy-view-play:focus-visible {
+  outline: 2px solid var(--fg-bright);
+  outline-offset: 4px;
+}
+
+.puppy-view-note {
+  margin-top: 16px;
+  font-size: 0.72rem;
+  color: var(--fg-dim);
 }
 
 /* ========== VIEW DROPDOWN (phones) ========== */
