@@ -16,12 +16,13 @@ import Pet from '../components/Pet';
 import CountingView from '../components/CountingView';
 import ParachuteView from '../components/ParachuteView';
 import GameView from '../components/GameView';
+import PuppyView from '../components/PuppyView';
 import { posts } from '../lib/posts';
 
-type ViewMode = 'visualizer' | 'blog' | 'about' | 'notes' | 'pet' | 'counting' | 'parachute' | '2026';
+type ViewMode = 'visualizer' | 'blog' | 'about' | 'notes' | 'pet' | 'counting' | 'parachute' | '2026' | 'puppy';
 
-const VIEW_TABS: ViewMode[] = ['visualizer', 'notes', 'pet', 'counting', 'parachute', '2026', 'blog', 'about'];
-const viewLabel = (view: ViewMode) => (view === 'notes' ? 'leave a note' : view);
+const VIEW_TABS: ViewMode[] = ['visualizer', 'notes', 'pet', 'counting', 'parachute', '2026', 'puppy', 'blog', 'about'];
+const viewLabel = (view: ViewMode) => (view === 'notes' ? 'leave a note' : view === 'puppy' ? 'puppy days' : view);
 
 function parseHash(hash: string): { view: ViewMode; blogSlug: string | null } {
   const h = hash.replace('#', '');
@@ -33,7 +34,7 @@ function parseHash(hash: string): { view: ViewMode; blogSlug: string | null } {
     }
     return { view: 'blog', blogSlug: null };
   }
-  const validViews: ViewMode[] = ['visualizer', 'blog', 'about', 'notes', 'pet', 'counting', 'parachute', '2026'];
+  const validViews: ViewMode[] = ['visualizer', 'blog', 'about', 'notes', 'pet', 'counting', 'parachute', '2026', 'puppy'];
   if (validViews.includes(h as ViewMode)) return { view: h as ViewMode, blogSlug: null };
   return { view: 'visualizer', blogSlug: null };
 }
@@ -377,6 +378,7 @@ export default function Home() {
         {activeView === 'counting' && <CountingView />}
         {activeView === 'parachute' && <ParachuteView />}
         {activeView === '2026' && <GameView />}
+        {activeView === 'puppy' && <PuppyView />}
       </div>
 
       <PlayerBar
