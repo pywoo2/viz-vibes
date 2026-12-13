@@ -26,7 +26,7 @@ const viewLabel = (view: ViewMode) => (view === 'notes' ? 'leave a note' : view 
 
 function parseHash(hash: string): { view: ViewMode; blogSlug: string | null } {
   const h = hash.replace('#', '');
-  if (!h) return { view: 'visualizer', blogSlug: null };
+  if (!h) return { view: 'blog', blogSlug: null };
   if (h.startsWith('blog/')) {
     const slug = h.slice(5);
     if (slug && posts.find((p) => p.slug === slug)) {
@@ -36,7 +36,7 @@ function parseHash(hash: string): { view: ViewMode; blogSlug: string | null } {
   }
   const validViews: ViewMode[] = ['visualizer', 'blog', 'about', 'notes', 'pet', 'counting', 'parachute', '2026', 'puppy'];
   if (validViews.includes(h as ViewMode)) return { view: h as ViewMode, blogSlug: null };
-  return { view: 'visualizer', blogSlug: null };
+  return { view: 'blog', blogSlug: null };
 }
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
@@ -52,14 +52,16 @@ export default function Home() {
   const [colorMode, setColorMode] = useState('rainbow');
   const [clickEffect, setClickEffect] = useState('ripple');
   const [activeView, setActiveView] = useState<ViewMode>(() => {
-    if (typeof window === 'undefined') return 'visualizer';
+    if (typeof window === 'undefined') return 'blog';
     return parseHash(window.location.hash).view;
   });
   const [blogSlug, setBlogSlug] = useState<string | null>(() => {
     if (typeof window === 'undefined') return null;
     return parseHash(window.location.hash).blogSlug;
   });
-  const [showWarning, setShowWarning] = useState(true);
+  // The flashing-lights warning only guards the visualizer; the blog (the landing page) doesn't flash.
+  const [warningAccepted, setWarningAccepted] = useState(false);
+  const showWarning = activeView === 'visualizer' && !warningAccepted;
   const [notesRefreshKey, setNotesRefreshKey] = useState(0);
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
   const [viewMenuOpen, setViewMenuOpen] = useState(false);
@@ -98,7 +100,7 @@ export default function Home() {
   useEffect(() => {
     if (activeView === 'blog' && blogSlug) {
       window.location.hash = `blog/${blogSlug}`;
-    } else if (activeView === 'visualizer') {
+    } else if (activeView === 'blog') {
       if (window.location.hash) history.replaceState(null, '', window.location.pathname);
     } else {
       window.location.hash = activeView;
@@ -407,16 +409,23 @@ export default function Home() {
       }}>
         <div style={{ maxWidth: 400, textAlign: 'center', padding: 40 }}>
           <h2 style={{ fontSize: '1.1rem', fontWeight: 300, letterSpacing: '0.08em', color: 'rgba(255,255,255,0.8)', textTransform: 'lowercase' as const, marginBottom: 16 }}>
-            before you enter
+            before the visualizer
           </h2>
           <p style={{ fontSize: '0.8rem', fontWeight: 400, color: 'rgba(255,255,255,0.4)', lineHeight: 1.6, marginBottom: 28 }}>
             this site contains flashing lights and rapidly changing visuals that may be harmful to people with photosensitive epilepsy.
           </p>
           <button
-            onClick={() => setShowWarning(false)}
+            onClick={() => setWarningAccepted(true)}
             className="epilepsy-btn"
           >
             i understand, continue
+          </button>
+          <button
+            onClick={() => handleViewChange('blog')}
+            className="epilepsy-btn"
+            style={{ marginTop: 12, opacity: 0.7 }}
+          >
+            take me to the blog
           </button>
         </div>
       </div>
