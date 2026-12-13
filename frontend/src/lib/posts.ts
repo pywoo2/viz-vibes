@@ -3,8 +3,8 @@ export interface Post {
   notionId?: string;
   /** Static HTML body (in public/) rendered inside the blog view instead of a Notion page. */
   bodyUrl?: string;
-  /** Script that draws the blueprint background for an HTML post. */
-  blueprints?: string;
+  /** Kept out of the blog list; reachable only by link. */
+  hidden?: boolean;
   /** Standalone illustrated version of the post. */
   illustrated?: string;
   slug: string;
@@ -15,11 +15,18 @@ export interface Post {
 
 export const posts: Post[] = [
   {
+    bodyUrl: '/blog/agent-voice/policy.html',
+    slug: 'writing-policy',
+    title: 'My writing policy',
+    date: '2026-12-12',
+    description: 'The full style policy an agent reads before it writes in my voice.',
+    hidden: true,
+  },
+  {
     bodyUrl: '/blog/agent-voice/body.html',
-    blueprints: '/blog/agent-voice/blueprints.js',
     illustrated: '/blog/agent-voice',
     slug: 'agent-voice',
-    title: 'I taught an agent my writing style by counting it',
+    title: 'Teaching an Agent to Write Like Me',
     date: '2026-12-12',
     description: 'Measuring my own writing with Python, comparing it to agents, and turning the gaps into a style policy.',
   },

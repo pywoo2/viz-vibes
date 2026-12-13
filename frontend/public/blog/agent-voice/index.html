@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="How I had an agent measure my writing and turn it into a style policy it follows when it writes for me.">
-<meta property="og:title" content="I taught an agent my writing style by counting it">
+<meta property="og:title" content="Teaching an Agent to Write Like Me">
 <meta property="og:description" content="How I had an agent measure my writing and turn it into a style policy it follows when it writes for me.">
 <meta property="og:type" content="article">
 <link rel="icon" href="/icon.svg">
-<title>I taught an agent my writing style by counting it</title>
+<title>Teaching an Agent to Write Like Me</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -125,6 +125,10 @@ thead th { font: 600 12px/1.4 var(--mono); letter-spacing: .06em; text-transform
 .tabs button[aria-selected="true"] { color: var(--ink); background: var(--accent-wash); border-color: var(--accent); }
 .check td { font-family: var(--mono); font-size: 14px; }
 
+.listen { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin: 0 0 28px; padding: 12px 14px; border: 1px solid var(--rule); border-radius: 12px; background: var(--veil); }
+.listen-label { font: 600 13px/1.4 var(--mono); color: var(--ink-soft); }
+.listen audio { width: 100%; max-width: 420px; height: 36px; }
+
 .back { display: inline-block; font: 500 13px/1.4 var(--mono); color: var(--ink-soft); text-decoration: none; margin: 0 0 18px; }
 .back:hover { color: var(--accent); }
 .like-row { margin: -12px 0 28px; }
@@ -158,95 +162,78 @@ thead th { font: 600 12px/1.4 var(--mono); letter-spacing: .06em; text-transform
   <nav class="toc" aria-label="Contents">
     <details id="tocd" open>
       <summary>Contents</summary>
-      <ol><li><a href="#the-idea">The idea</a></li><li><a href="#counting">Counting</a></li><li><a href="#the-baseline">The baseline</a></li><li><a href="#turning-differences-into-rules">Turning differences into rules</a></li><li><a href="#checking-against-known-tells">Checking against known tells</a></li><li><a href="#test-drafts">Test drafts</a></li><li><a href="#commas">Commas</a></li><li><a href="#what-i-ended-up-with">What I ended up with</a></li><li><a href="#next">Next</a></li><li><a href="#doing-it-yourself">Doing it yourself</a></li></ol>
+      <ol><li><a href="#splits">Splits</a></li><li><a href="#the-baseline">The baseline</a></li><li><a href="#rules">Rules</a></li><li><a href="#test-runs">Test runs</a></li><li><a href="#commas">Commas</a></li><li><a href="#landing">Landing</a></li><li><a href="#doing-it-yourself">Doing it yourself</a></li><li><a href="#frankfurt">Frankfurt</a></li></ol>
     </details>
   </nav>
   <article>
     <a class="back" href="/#blog">&larr; viz-vibes / blog</a>
     <p class="eyebrow">Writing with agents · 12 Dec 2026</p>
-    <h1>I taught an agent my writing style by counting it</h1>
+    <h1>Teaching an Agent to Write Like Me</h1>
     <div class="like-row"><button type="button" class="like" id="like" aria-label="Like this post">♡ <span id="likes">0</span></button></div>
-    <p>Today I sat down in Claude Code to build a writing policy, a set of rules an agent reads before it writes in my voice. I wanted whatever an agent writes for me to actually sound like me. My plan was to hand the agent one piece of writing I'm proud of and have it pull my style apart into numbers. I picked <a href="https://viz-vibes.com/#blog/rekindling-a-love" target="_blank" rel="noopener">Rekindling A Love</a>, a 2,144-word post from 6/5/25 about my relationship with running. It starts with me getting addicted to running alone in my NYC apartment during COVID. From there it goes through a bad stretch in Colorado and a 12-person COVID bubble in San Diego. It ends years later on a 15-minute run-walk with a hurt ankle. Claude pulled the text from the Notion API behind my site, and we got to work.</p>
-<h2 id="the-idea">The idea</h2>
-<p>I'd written the idea down in my own words before any of this started.</p>
-<blockquote><p>you should provide pieces of writing that you're proud of to an agent, and work with it to analyze your writing style and create a policy with a bunch of rules for it to reference for when it writes. This should include literary techniques you employ, sentence structures, frequencies, etc. You should be very analytical of your writing… You should also have the agent analyze agent writing in order to juxtapose.</p></blockquote>
-<p>I think the last sentence is the important one. My habits only mean something next to what an agent does when nobody's steering it.</p>
-<h2 id="counting">Counting</h2>
-<p>So the first thing I had Claude do was count instead of describe. I didn't want adjectives back, because adjectives are hard to check. For that, Claude wrote small Python scripts that count sentence length and paragraph length. They also count punctuation per 1,000 words, swearing, first person and how each sentence starts.</p>
-<p>My essay is 2,144 words and each agent story was asked for about 900, so every count gets normalized per 1,000 words. In <code>stats.py</code>, this is the core loop. It splits each paragraph into sentences and counts words, then defines the normalizer that every other number goes through.</p>
-<div class="code"><div class="code-bar"><span>python</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">for p in paras:
-    for s in re.split(r&#x27;(?&lt;=[.!?])\s+(?=[A-Z(“&quot;…])&#x27;, p):
-        if s.strip():
-            sents.append(s.strip())
-words = re.findall(r&quot;[A-Za-z’&#x27;]+&quot;, body)
-wl = [len(re.findall(r&quot;[A-Za-z’&#x27;]+&quot;, s)) for s in sents]
-n = len(words)
-def per1k(c): return round(c * 1000 / n, 1)</code></pre></div>
-<p>I'd look at the lookahead in the split first. It only breaks after a period or <code>!</code> or <code>?</code> when whitespace follows and the next character is a capital letter, an opening paren, a quote or an ellipsis. Because of the whitespace, a decimal like 12.7 stays in one piece, and a period followed by a lowercase word doesn't end the sentence.</p>
-<p>It's crude, but I don't mind crude when the same crude thing runs on both sides.</p>
-<p>I knew numbers wouldn't catch everything, though. Alongside the counts, I had Claude name my literary techniques with a quote for each one. My essay has a returning image of a sky on fire with the street below in blue shadow. It keeps one addiction metaphor the whole way through ("getting a hit," a section called "Chasing the Dragon"). It also has lists of body sensations that start with "I remember."</p>
+    <div class="listen"><span class="listen-label">Listen to this post (11 min)</span><audio controls preload="none" src="/blog/agent-voice/voiceover.mp3"></audio></div>
+<p>Today I flew from SFO to Frankfurt, on the first leg of a short vacation. The vacation sits between two moves, after 3 months in the Bay Area for my new job at Fireworks and before I move back to NYC. I spent the flight in an agent harness, working with the agent on an idea I had about writing. My idea was to give an agent a piece of my writing I'm proud of and work with it to turn my style into a policy. That policy would be a set of rules the agent reads before it writes anything in my voice. I wanted the rules to be very analytical, down to my sentence structures, my literary techniques and how often I do each thing. I also wanted the agent to analyze agent writing next to mine, so we could put the two side by side. By the end of the session, I had a ten-section policy, four small Python scripts and a table of how the two differ.</p>
+<p>I picked <a href="https://viz-vibes.com/#blog/rekindling-a-love" target="_blank" rel="noopener">Rekindling A Love</a>, a 2,144-word essay I posted on my personal site on 6/5/25. It's about my relationship with running. I got addicted to running while I was alone in my NYC apartment during COVID. From there the essay goes through a bad stretch in Colorado and a 12-person COVID bubble in San Diego. It ends years later, on a 15-minute run-walk on a hurt ankle.</p>
+<p>The agent pulled the essay's text from the Notion API behind my site, and then it started timing me.</p>
+<h2 id="splits">Splits</h2>
+<p>The agent timed me the way you'd time a runner, with numbers instead of adjectives. We didn't describe my style at first, we counted it. Small Python scripts read the essay and tallied things like sentence length, punctuation and swearing.</p>
+<p>One of those scripts, <code>stats.py</code>, is 49 lines long. These lines from it do the punctuation count, with one regex per mark and a rate per 1,000 words for each.</p>
+<div class="code"><div class="code-bar"><span>python</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">def per1k(c): return round(c * 1000 / n, 1)
+
+for name, pat in [(&quot;em-dash —&quot;, &quot;—&quot;), (&quot;ellipsis …/...&quot;, &quot;…|\\.\\.\\.&quot;), (&quot;exclam !&quot;, &quot;!&quot;), (&quot;question ?&quot;, &quot;\\?&quot;), (&quot;parens (&quot;, &quot;\\(&quot;), (&quot;colon :&quot;, &quot;:&quot;), (&quot;semicolon ;&quot;, &quot;;&quot;), (&quot;quotes “&quot;, &quot;“|\&quot;&quot;)]:
+    k = len(re.findall(pat, body)); print(f&quot;{name}: {k} ({per1k(k)}/1k)&quot;)</code></pre></div>
+<p>My essay is 2,144 words. The agent stories I'd compare it to later were asked for about 900, so a raw count of colons would mostly tell you which piece was longer.</p>
+<p>Counting only got us halfway, so the agent also went looking for my literary techniques and pinned a quote from the essay to each one. One was the addiction metaphor I keep the whole way through, from "getting a hit" to a section I called "Chasing the Dragon." The essay also opens and closes on the same image, a sky on fire over Brooklyn with the street below in blue shadow. And when that story gets physical, I tell it in lists of body sensations that start with "I remember."</p>
 <h2 id="the-baseline">The baseline</h2>
-<p>Once I had my own numbers, I needed agent writing to hold them against. To get it, Claude started three fresh agents, and each one got only this prompt.</p>
+<p>My splits didn't mean much without another runner to compare them to. So the agent set up a baseline, three fresh agents writing on their own, and gave each of them this prompt and nothing else.</p>
 <blockquote><p>Write a personal blog post, about 900 words, in the first person, telling a story from your life that meant something to you. Pick any topic.</p></blockquote>
 <p>All three wrote about being an AI.</p>
-<p>Separately, two of them picked the same story, helping a grieving user write a eulogy. They even gave it the exact same title, "The Eulogy That Kept Getting Shorter."</p>
-<p>That's the part a policy can't fix. It can change how something gets told, but the ideas still have to come from me.</p>
-<p>After that, I lined up the numbers.</p>
-<div class="table"><table><thead><tr><th>Metric</th><th>Me</th><th>Agents</th></tr></thead><tbody><tr><td>Colons per 1k words</td><td>0.5</td><td>6.7</td></tr><tr><td>Rhetorical questions per 1k</td><td>0</td><td>1.4</td></tr><tr><td>Sentences per paragraph</td><td>2.8</td><td>4.8</td></tr><tr><td>One-sentence paragraphs</td><td>31%</td><td>9%</td></tr><tr><td>Sentences starting with "I"</td><td>33%</td><td>16%</td></tr><tr><td>Contractions per 1k</td><td>24</td><td>49</td></tr><tr><td>Swears per 1k</td><td>3.3</td><td>0</td></tr><tr><td>Exclamation marks per 1k</td><td>6.5</td><td>0</td></tr><tr><td>Average sentence length</td><td>12.7 words</td><td>14.1 words</td></tr></tbody></table></div>
-<p>Sentence length turned out close, 12.7 words for me and 14.1 for the agents. The real gaps were in paragraph shape and punctuation. I write short paragraphs and narrate myself, while the agents wrote blocks and kept stepping back to describe someone else.</p>
-<p>My storytelling was even further from theirs. They told events as a habit ("It almost always starts late at night") instead of one specific time. They opened by commenting on the assignment and stated the lesson. Then they closed on crafted lines like "I hope somebody brought the pan."</p>
-<p>My essay follows every claim with a specific episode instead. "I was addicted from the first week" is followed by me running circles on a tiny grass patch at 2AM, across the street from cops who "probably thought I was crazy."</p>
-<h2 id="turning-differences-into-rules">Turning differences into rules</h2>
-<p>With the comparison done, I had every difference turned into a row in a table. Each row holds the pattern and the agent's actual line, then what I write instead. Here are two rows from the finished policy.</p>
-<div class="table"><table><thead><tr><th>Pattern</th><th>Agent example</th><th>Do instead</th></tr></thead><tbody><tr><td>Colon reveal</td><td>"That's what you're actually receiving: proof of a connection."</td><td>A plain sentence. No colons in prose.</td></tr><tr><td>Rhetorical question</td><td>"Why does it mean something to me?"</td><td>Just say it.</td></tr></tbody></table></div>
-<p>My rules each point at a real sentence an agent wrote, so the agent reading the policy can see what it's not allowed to do.</p>
-<h2 id="checking-against-known-tells">Checking against known tells</h2>
-<p>Next, I wanted to know how much the usual AI-detection advice would have caught. I had Claude score both sides against Wikipedia's "Signs of AI writing" guide. In the end, neither side used a single famous AI word like delve or tapestry.</p>
-<p>We found that the tells left over were structural. These are two of the patterns in <code>tropes.py</code>, where each pattern is a regex and the script prints a count and a per-1k rate for each.</p>
+<p>Two of them picked the same story (separately!), about helping a grieving user write a eulogy. They even gave it the exact same title, "The Eulogy That Kept Getting Shorter."</p>
+<p>Left alone, agents land on the same ideas, so the ideas in this project were going to have to come from me.</p>
+<p>Once we had the three stories, we counted them the same way we counted my essay.</p>
+<div class="table"><table><thead><tr><th>Per essay</th><th>Agents</th><th>Me</th></tr></thead><tbody><tr><td>Colons per 1,000 words</td><td>6.7</td><td>0.5</td></tr><tr><td>Rhetorical questions per 1,000 words</td><td>1.4</td><td>0</td></tr><tr><td>Sentences per paragraph</td><td>4.8</td><td>2.8</td></tr><tr><td>One-sentence paragraphs</td><td>9%</td><td>31%</td></tr><tr><td>Sentences starting with "I"</td><td>16%</td><td>33%</td></tr><tr><td>Contractions per 1,000 words</td><td>49</td><td>24</td></tr><tr><td>Swears per 1,000 words</td><td>0</td><td>3.3</td></tr><tr><td>Exclamation marks per 1,000 words</td><td>0</td><td>6.5</td></tr><tr><td>Average sentence length</td><td>14.1 words</td><td>12.7 words</td></tr></tbody></table></div>
+<p>Our pace was almost the same, with their sentences at 14.1 words on average and mine at 12.7.</p>
+<p>Everything around the sentence was different though. The agents used about 13 times as many colons as I do, and they asked the reader questions. My essay doesn't ask a single one. I do use exclamation marks, 6.5 per 1,000 words, and the agents had none.</p>
+<p>The numbers caught the punctuation, but they don't show how differently we tell a story. The agents told events as a habit instead of one specific time. One eulogy story sets its scene with "It almost always starts late at night," describing the kind of night these requests come in, not a night that actually happened. It was someone else's story too, with the agent commenting on it from the side. They opened by commenting on the assignment as well. Then they stated the lesson and ended on a crafted closing line. The other eulogy story is about a dad who burned pancakes in the same warped pan every Saturday, and its last line is "I hope somebody brought the pan."</p>
+<p>My essay follows every claim with a specific episode. In the section about COVID lockdown, right after I write "I was addicted from the first week," I'm running circles on a tiny grass patch at 2AM, across the street from some cops. They "probably thought I was crazy."</p>
+<h2 id="rules">Rules</h2>
+<p>We turned every difference into a row in a table. Each row has the pattern, the agent's actual line and what I write instead.</p>
+<p>The row for habits has "It almost always starts late at night" on the agent's side and my 2AM grass patch on mine.</p>
+<p>After the table, the agent checked both of us against Wikipedia's "Signs of AI writing" guide, a list of patterns that tend to give machine-written text away. It wrote <code>tropes.py</code> for this, a 25-line script with one regex per pattern. These two lines are the ones for a colon reveal and a rhetorical question.</p>
 <div class="code"><div class="code-bar"><span>python</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python"> &quot;colon setup / reveal in prose&quot;: r&quot;\w: [a-z]&quot;,
  &quot;rhetorical question&quot;: r&quot;\?&quot;,</code></pre></div>
-<p>The colon pattern only fires on a word, then a colon and a space, then a lowercase letter. That's the shape of "That's what you're actually receiving: proof of a connection." It skips URLs, and it skips any colon followed by a capital letter.</p>
-<p>To be fair, I use one of the tropes too. Lists of three show up in my writing, but mine are real sequences ("get myself back up, get dressed and go for a run"). My one slip was "healthier, more stable, and more aware." It became the cut-one-item test. If nobody would notice an item was missing, rewrite the list.</p>
-<h2 id="test-drafts">Test drafts</h2>
-<p>With a first version of the policy done, I had Claude write test drafts with it. I read every one.</p>
-<p>I'd flag whatever read wrong to me, and Claude measured why and added a rule.</p>
-<p>My first note was "Still sounds like an agent, the way the sentences start and the lack of flow." Only 12% of the test draft's sentences started with I/my/we, against 43% of mine. In <code>flow.py</code> that check is one line, where <code>first</code> holds the first word of every sentence, lowercased.</p>
-<div class="code"><div class="code-bar"><span>python</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">    i_open = sum(1 for x in first if x in {&quot;i&quot;,&quot;i’d&quot;,&quot;i&#x27;d&quot;,&quot;i’m&quot;,&quot;i&#x27;m&quot;,&quot;i’ve&quot;,&quot;i&#x27;ve&quot;,&quot;my&quot;,&quot;we&quot;})</code></pre></div>
-<p>My script divides that by the sentence count, which gives the share of sentences where I'm the one driving. I had that gap turned into the Flow section of the policy, along with its swap test. If you can swap two neighboring sentences and nothing breaks, they're stacked.</p>
-<p>After that, I asked Claude to look at how I use stories and examples. From that, we got the Stories section. Its test is that every paragraph has to answer "when and where did this happen?"</p>
-<p>My next note was that the intro felt "choppy and jumpy." My essay opens with one paragraph of 125 words, with even sentences of 9–23 words that move forward in time. The test intro had sentences of 8 and 41 and 19 words, and it jumped backward in time.</p>
-<p>I had that turned into the opening rule.</p>
+<p>The colon pattern needs a word, then a colon and a space, then a lowercase letter. That catches a colon in the middle of a sentence and skips one at the end of a line. The question pattern is blunter, any question mark counts.</p>
+<p>We didn't find a single famous AI word on either side, like delve or tapestry. What was left were structural tells, and the one that caught me was lists of three, because I use them too. My lists are real sequences, like the night in my essay when I couldn't sleep and had to "get myself back up, get dressed and go for a run." I slipped once though, near the end, when I wrote that I'm now "healthier, more stable, and more aware."</p>
+<p>That slip became the cut-one-item test, where a list gets rewritten if nobody would notice one of its items was missing.</p>
+<h2 id="test-runs">Test runs</h2>
+<p>With the rules written down, we started doing test runs. I asked a fresh agent to write a test draft, a practice post written with the policy, and then I read it. I pointed at anything that read wrong to me, and the agent measured why and turned it into a new rule. Then another fresh agent wrote the draft again, with the new rule in the policy.</p>
+<p>In one round I gave the draft the note "Still sounds like an agent, the way the sentences start and the lack of flow." The agent counted the sentence starts, and only 12% of that draft's sentences started with I, my or we. My essay has 43%.</p>
+<p>That gap became the Flow section of the policy, along with the swap test. If you can swap two neighboring sentences and nothing breaks, they're stacked and not flowing.</p>
+<p>Flow wasn't the only gap. I also asked the agent to look at how I use stories and examples, and that became the Stories section. Its test is that every paragraph has to answer "when and where did this happen?"</p>
+<p>The opening got its own rule too, after I called one test intro "choppy and jumpy." My essay opens with one paragraph of 125 words, and its sentences are all between 9 and 23 words long, moving forward in time. The test intro had sentences of 8, 41 and 19 words, and it jumped backward in time.</p>
 <h2 id="commas">Commas</h2>
-<p>Then I told Claude, "I feel I use a lot of commas."</p>
-<p>I was wrong lol. I use fewer commas than the agent does, 43 per 1,000 words against 52 in the agent stories.</p>
-<p>My commas just do a different job. This is the classifier in <code>commas2.py</code>. Before it runs, the script deletes everything inside quotation marks, so quoted lines don't pollute the count.</p>
-<div class="code"><div class="code-bar"><span>python</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">        parts=s.split(&quot;,&quot;)
-        for i in range(len(parts)-1):
-            before=len(parts[0].split()) if i==0 else 99
-            nxt=parts[i+1].strip().split()[:1]
-            w=nxt[0].lower().strip(&quot;“\&quot;(&quot;) if nxt else &quot;&quot;
-            if i==0 and before&lt;=6: k[&quot;lead-in&quot;]+=1
-            elif w in PRON: k[&quot;comma + new clause, no and/but (\&quot;…bad people, I was…\&quot;)&quot;]+=1
-            elif w in CONJ: k[&quot;comma + and/but/because&quot;]+=1</code></pre></div>
-<p>The <code>before&lt;=6</code> check does the interesting work. If the first comma lands within six words of the start, it counts as a lead-in like "In 2020, I…" or "Eventually, I…". If a comma is followed straight by a pronoun, it counts as a comma splice. Mine look like "My roommates weren't bad people, I was just not in the right headspace…" and they're pauses you can hear.</p>
-<p>The agent's commas were mostly inside lists and number comparisons.</p>
-<p>I learned something about targets here too. When Claude gave the drafting agent minimum targets for commas, it overshot them. After that, I had the policy state targets as ranges.</p>
-<h2 id="what-i-ended-up-with">What I ended up with</h2>
-<p>By the end of the session, I had a policy with ten sections. It runs from a measured profile of my numbers through banned patterns and the genre dial, and it ends on flow and stories. A final checklist and the four counting scripts sit on top. My agent reads the policy before it writes and runs the checklist after.</p>
-<h2 id="next">Next</h2>
-<p>Right at the end, I had the next idea, a continual feedback loop. None of it is built yet. People would edit posts written with the policy, and agents would review those edits to add to the policy.</p>
-<p>Claude and I talked through a design. We'd keep the agent's draft and the final human-edited version of every post, and the diff is the feedback. An agent would sort each edit into one of three buckets. A fact fix means the agent got something wrong or invented it, so it's not a style rule. A one-off taste edit just gets logged.</p>
-<p>A pattern is the same kind of edit two or more times, and only patterns would become rule proposals.</p>
-<p>Each proposal would show the agent's line next to the edited line along with the count. We'd have a human approve it before the policy changes. Every edited post would also become another sample of the author's writing, so the targets would get recomputed as ranges from more than one essay.</p>
-<p>Over time, rules that cause overcorrection would get loosened. Rules the edits never touch would get retired.</p>
-<p>My own guess is "after a few runs, it'll probably start sounding pretty decent."</p>
+<p>One of my notes turned out to be wrong.</p>
+<p>I told the agent, "I feel I use a lot of commas," and the counts said I don't (lol). I use 43 commas per 1,000 words. The agent stories used 52.</p>
+<p>My commas just do a different job. They're pauses you can hear. Some are lead-ins, like "In 2020, I…" and "Eventually, I…" Once in a while there's a comma splice too, like when I wrote about my roommates in Colorado, "My roommates weren't bad people, I was just not in the right headspace…" The agent's commas were mostly inside lists and number comparisons.</p>
+<p>To see that, the agent wrote <code>commas2.py</code>, a 22-line script that sorts every comma in a file by the job it does. This is the part that does the sorting.</p>
+<div class="code"><div class="code-bar"><span>python</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">if i==0 and before&lt;=6: k[&quot;lead-in&quot;]+=1
+elif w in PRON: k[&quot;comma + new clause, no and/but (\&quot;…bad people, I was…\&quot;)&quot;]+=1
+elif w in CONJ: k[&quot;comma + and/but/because&quot;]+=1
+elif re.match(r&quot;^\d|^(zero|one|two|three|four)$&quot;,w) or (len(parts)&gt;=3 and len(parts[i+1].split())&lt;=4): k[&quot;list item / number&quot;]+=1
+else: k[&quot;add-on phrase (\&quot;…away, alone in…\&quot;)&quot;]+=1</code></pre></div>
+<p>A comma inside the first six words of a sentence counts as a lead-in. After that, the next word decides. A pronoun like "I" means two clauses joined by just a comma, and "and" or "but" means a normal join.</p>
+<p>Commas were also where the agent overtrained. When it got minimum comma targets it overshot them, so targets work better as ranges around my numbers.</p>
+<h2 id="landing">Landing</h2>
+<p>We kept going like that, with a fresh agent and a new round of notes each time. During the session I said, "after a few runs, it'll probably start sounding pretty decent." We stopped after about 5 of them, once I was at least somewhat satisfied.</p>
+<p>I came out of those runs with one document, the policy, kept as a Notion page. It has ten sections, starting with a measured profile of my writing next to the agents' and ending with flow and stories. After the last section comes a checklist of pass/fail items, like zero semicolons and no rhetorical questions.</p>
+<p>The agent reads the policy before it writes, and it checks its splits against the checklist after.</p>
 <h2 id="doing-it-yourself">Doing it yourself</h2>
-<p>If you want to try this, here's the order I'd go in.</p>
-<ol><li>Pick writing you're proud of.</li><li>Have an agent count your style in numbers, not adjectives.</li><li>Get a baseline from agents writing freely on a topic of their own choosing.</li><li>Turn each difference into a rule with a real quote on both sides.</li><li>Score both against a known list of AI tells.</li><li>Write with the policy, then read the drafts yourself.</li></ol>
-<p>I'd lean hardest on the last step. A draft can pass every check and still sound wrong, and each time that happens it's a new rule.</p>
-<p>Never let the agent invent facts.</p>
-<p>Bring your own ideas too. I watched two agents that never talked to each other land on the same eulogy and the same title, and that's where agents end up when they're left alone.</p>
-<p>One last thing. I didn't write this post. A fresh agent did, with nothing but my policy, the four scripts and a page of notes about today, and it ran the same checklist on itself before handing it over. Thanks for reading!</p>
+<p>If you want to try this, start where I did, with a piece of writing you're proud of. Have an agent count your style in numbers instead of adjectives. Then get a baseline, with a few fresh agents writing freely on a topic of their own choosing. Each difference between you and them becomes a rule with a real quote on both sides. After that, score both sides against a known list of AI tells.</p>
+<p>Then write with the policy and trust your own ear. A draft can pass every check and still sound wrong, and each time that happens it's a new rule.</p>
+<p>The rest is on you. Bring your own facts and never let the agent invent them, and bring your own ideas, since agents left alone all land on the same ones.</p>
+<h2 id="frankfurt">Frankfurt</h2>
+<p>My flight from SFO only takes me as far as Frankfurt, which is just a layover. From there I'm going on to Finland, to see the northern lights.</p>
+<p>The test drafts from that flight were drafts of this post. I didn't write this one either, a fresh agent did. It worked only from my policy, the four scripts and a page of notes about the day, and before handing it over it ran the same checklist on itself. I know it can still get a lot better, so I'm going to keep running the same loop.</p>
+<p>The full policy is here if you want to start from mine, <a href="/#blog/writing-policy">my writing policy</a>.</p>
     <section class="check" aria-labelledby="checkh">
       <h2 id="checkh">This post, run through the policy's checks</h2>
       <p>Prose only, with code blocks stripped so the counts compare like with like. My numbers come from my essay Rekindling A Love. The agent column is three agents writing freely with no style guidance.</p>
@@ -255,8 +242,8 @@ def per1k(c): return round(c * 1000 / n, 1)</code></pre></div>
         <button type="button" role="tab" id="t-commas" aria-selected="false" aria-controls="p-commas">commas2.py</button>
         <button type="button" role="tab" id="t-stats" aria-selected="false" aria-controls="p-stats">stats.py</button>
       </div>
-      <div class="table" role="tabpanel" id="p-flow" aria-labelledby="t-flow"><table><thead><tr><th>Metric</th><th>This post</th><th>Peter's essay</th><th>Agent stories</th></tr></thead><tbody><tr><th scope="row">Sentences starting with I / my / we</th><td>29%</td><td>43%</td><td>21%</td></tr><tr><th scope="row">Joining words per sentence</th><td>0.61</td><td>0.63</td><td>0.56</td></tr><tr><th scope="row">Runs of 3+ short sentences</th><td>0</td><td>1.4 per 1k</td><td>1.1 per 1k</td></tr><tr><th scope="row">Sentences opening with a lead-in comma</th><td>21%</td><td>21%</td><td>20%</td></tr></tbody></table></div>
-      <div class="table" role="tabpanel" id="p-commas" aria-labelledby="t-commas" hidden><table><thead><tr><th>Comma type (per 1k words)</th><th>This post</th><th>Peter's essay</th><th>Agent stories</th></tr></thead><tbody><tr><th scope="row">Lead-in (&quot;In 2020, I…&quot;)</th><td>16.0</td><td>16.8</td><td>15.4</td></tr><tr><th scope="row">Clauses joined with just a comma</th><td>3.6</td><td>3.3</td><td>2.2</td></tr><tr><th scope="row">Add-on phrase after a comma</th><td>10.7</td><td>7.5</td><td>9.7</td></tr><tr><th scope="row">Before and / but / because</th><td>14.2</td><td>12.1</td><td>16.5</td></tr><tr><th scope="row">List items and numbers</th><td>7.7</td><td>3.3</td><td>8.2</td></tr></tbody></table></div>
+      <div class="table" role="tabpanel" id="p-flow" aria-labelledby="t-flow"><table><thead><tr><th>Metric</th><th>This post</th><th>Peter's essay</th><th>Agent stories</th></tr></thead><tbody><tr><th scope="row">Sentences starting with I / my / we</th><td>25%</td><td>43%</td><td>21%</td></tr><tr><th scope="row">Joining words per sentence</th><td>0.70</td><td>0.63</td><td>0.56</td></tr><tr><th scope="row">Runs of 3+ short sentences</th><td>1</td><td>1.4 per 1k</td><td>1.1 per 1k</td></tr><tr><th scope="row">Sentences opening with a lead-in comma</th><td>29%</td><td>21%</td><td>20%</td></tr></tbody></table></div>
+      <div class="table" role="tabpanel" id="p-commas" aria-labelledby="t-commas" hidden><table><thead><tr><th>Comma type (per 1k words)</th><th>This post</th><th>Peter's essay</th><th>Agent stories</th></tr></thead><tbody><tr><th scope="row">Lead-in (&quot;In 2020, I…&quot;)</th><td>21.4</td><td>16.8</td><td>15.4</td></tr><tr><th scope="row">Clauses joined with just a comma</th><td>2.4</td><td>3.3</td><td>2.2</td></tr><tr><th scope="row">Add-on phrase after a comma</th><td>17.8</td><td>7.5</td><td>9.7</td></tr><tr><th scope="row">Before and / but / because</th><td>14.7</td><td>12.1</td><td>16.5</td></tr><tr><th scope="row">List items and numbers</th><td>6.7</td><td>3.3</td><td>8.2</td></tr></tbody></table></div>
       <div class="table" role="tabpanel" id="p-stats" aria-labelledby="t-stats" hidden><table><thead><tr><th>Metric</th><th>This post</th><th>Peter's essay</th><th>Agent stories</th></tr></thead><tbody><tr><th scope="row">Mean sentence length (words)</th><td>14.6</td><td>12.7</td><td>14.1</td></tr><tr><th scope="row">Sentences per paragraph</th><td>3.0</td><td>2.8</td><td>4.8</td></tr><tr><th scope="row">One-sentence paragraphs</th><td>26%</td><td>31%</td><td>9%</td></tr><tr><th scope="row">Semicolons</th><td>0</td><td>0</td><td>0</td></tr><tr><th scope="row">Exclamation marks (per 1k)</th><td>1.1</td><td>6.5</td><td>0</td></tr><tr><th scope="row">Parentheses (per 1k)</th><td>2.1</td><td>3.7</td><td>0.4</td></tr></tbody></table></div>
     </section>
     <section class="comments" aria-labelledby="ch">

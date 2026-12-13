@@ -4376,3 +4376,18 @@ body {
   .blog-content { padding: 72px 20px 140px; }
   .html-post-title { font-size: 1.9rem; }
 }
+
+/* Voiceover player at the top of HTML posts */
+.html-post .listen {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  margin: 0 0 28px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg-hover);
+}
+.html-post .listen-label { font-size: 0.85rem; font-weight: 600; color: var(--fg-dim); }
+.html-post .listen audio { width: 100%; max-width: 420px; height: 36px; color-scheme: dark; }

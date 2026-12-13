@@ -11,6 +11,7 @@ const NotionRenderer = lazy(() =>
 import 'react-notion-x/src/styles.css';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
+const BLUEPRINTS_SRC = '/blog/blueprints.js';
 
 type BlueprintsApi = { mount: (o: { clip: HTMLElement; layer: HTMLElement; scroller: HTMLElement; content: HTMLElement }) => () => void };
 
@@ -46,6 +47,7 @@ export default function BlogView({ initialSlug, onPostChange }: BlogViewProps) {
   const [htmlBody, setHtmlBody] = useState<string | null>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const articleRef = useRef<HTMLDivElement>(null);
+  const notionRef = useRef<HTMLDivElement>(null);
   const clipRef = useRef<HTMLDivElement>(null);
   const layerRef = useRef<HTMLDivElement>(null);
   const [loading, setLoading] = useState(false);
@@ -132,6 +134,16 @@ export default function BlogView({ initialSlug, onPostChange }: BlogViewProps) {
       })
       .catch(() => {});
     const onClick = (e: MouseEvent) => {
+      // Links to other posts (#blog/slug) open in place.
+      const link = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[href*="#blog/"]');
+      const linked = link && posts.find((p) => link.getAttribute('href')?.endsWith(`#blog/${p.slug}`));
+      if (linked) {
+        e.preventDefault();
+        setActivePost(linked);
+        onPostChange?.(linked.slug);
+        contentRef.current?.scrollTo({ top: 0 });
+        return;
+      }
       const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('.copy');
       if (!btn) return;
       const code = btn.closest('.code')?.querySelector('code');
@@ -143,25 +155,32 @@ export default function BlogView({ initialSlug, onPostChange }: BlogViewProps) {
       navigator.clipboard?.writeText(code.textContent || '').then(() => done('Copied'), () => done('Copy failed'));
     };
     article.addEventListener('click', onClick);
-    let cleanup: (() => void) | undefined;
-    let cancelled = false;
-    const { clip, layer } = { clip: clipRef.current, layer: layerRef.current };
-    const scroller = contentRef.current;
-    if (activePost.blueprints && clip && layer && scroller) {
-      loadScript(activePost.blueprints)
-        .then(() => {
-          const api = (window as unknown as { vvBlueprints?: BlueprintsApi }).vvBlueprints;
-          if (!cancelled && api) cleanup = api.mount({ clip, layer, scroller, content: article });
-        })
-        .catch(() => {});
-    }
     return () => {
-      cancelled = true;
       observer.disconnect();
       article.removeEventListener('click', onClick);
+    };
+  }, [htmlBody, activePost, onPostChange]);
+
+  // Blueprint linework behind every post, in the current theme's colors.
+  useEffect(() => {
+    const content = htmlBody ? articleRef.current : recordMap ? notionRef.current : null;
+    const clip = clipRef.current;
+    const layer = layerRef.current;
+    const scroller = contentRef.current;
+    if (!content || !clip || !layer || !scroller) return;
+    let cleanup: (() => void) | undefined;
+    let cancelled = false;
+    loadScript(BLUEPRINTS_SRC)
+      .then(() => {
+        const api = (window as unknown as { vvBlueprints?: BlueprintsApi }).vvBlueprints;
+        if (!cancelled && api) cleanup = api.mount({ clip, layer, scroller, content });
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
       cleanup?.();
     };
-  }, [htmlBody, activePost]);
+  }, [htmlBody, recordMap]);
 
   const handleLike = async () => {
     if (!activePost) return;
@@ -214,7 +233,7 @@ export default function BlogView({ initialSlug, onPostChange }: BlogViewProps) {
 
   return (
     <div className="blog-view">
-      {activePost?.blueprints && htmlBody && (
+      {activePost && (htmlBody || recordMap) && (
         <div className="blog-bp-clip" ref={clipRef} aria-hidden="true">
           <div className="blog-bp-layer" ref={layerRef} />
         </div>
@@ -242,7 +261,7 @@ export default function BlogView({ initialSlug, onPostChange }: BlogViewProps) {
               </div>
 
               {recordMap ? (
-                <div className="notion-page-wrapper">
+                <div className="notion-page-wrapper" ref={notionRef}>
                   <Suspense fallback={<p className="blog-loading">loading...</p>}>
                     <NotionRenderer
                       recordMap={recordMap}
@@ -315,7 +334,7 @@ export default function BlogView({ initialSlug, onPostChange }: BlogViewProps) {
           )
         ) : (
           <ul className="blog-post-list">
-            {posts.map((post) => (
+            {posts.filter((post) => !post.hidden).map((post) => (
               <li key={post.slug}>
                 <button
                   className="blog-post-item"
