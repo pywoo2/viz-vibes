@@ -134,6 +134,18 @@ export default function BlogView({ initialSlug, onPostChange }: BlogViewProps) {
       })
       .catch(() => {});
     const onClick = (e: MouseEvent) => {
+      // Tabs in the checks panel at the end of a post.
+      const tab = (e.target as HTMLElement).closest<HTMLButtonElement>('.ck-tab');
+      if (tab) {
+        const list = tab.closest('.ck-tabs');
+        list?.querySelectorAll<HTMLButtonElement>('.ck-tab').forEach((b) => {
+          const on = b === tab;
+          b.setAttribute('aria-selected', String(on));
+          const panel = article.querySelector<HTMLElement>(`#${b.getAttribute('aria-controls')}`);
+          if (panel) panel.hidden = !on;
+        });
+        return;
+      }
       // Links to other posts (#blog/slug) open in place.
       const link = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[href*="#blog/"]');
       const linked = link && posts.find((p) => link.getAttribute('href')?.endsWith(`#blog/${p.slug}`));
