@@ -1,5 +1,8 @@
 export interface Post {
-  notionId: string;
+  /** Notion page rendered inside the blog view. */
+  notionId?: string;
+  /** A standalone page (in public/) opened directly instead of a Notion page. */
+  href?: string;
   slug: string;
   title: string;
   date: string;
@@ -7,6 +10,13 @@ export interface Post {
 }
 
 export const posts: Post[] = [
+  {
+    href: '/blog/agent-voice',
+    slug: 'agent-voice',
+    title: 'I taught an agent my writing style by counting it',
+    date: '2026-12-12',
+    description: 'Measuring my own writing with Python, comparing it to agents, and turning the gaps into a style policy.',
+  },
   {
     notionId: '3321eff1cf488087b71aebc4fab2e3bc',
     slug: 'building-viz-vibes',

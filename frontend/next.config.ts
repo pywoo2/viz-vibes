@@ -9,6 +9,9 @@ const nextConfig: NextConfig = {
       // Puppy days: a standalone fullscreen game in public/puppy-days
       { source: '/puppy-days', destination: '/puppy-days/index.html' },
       { source: '/puppy-days/', destination: '/puppy-days/index.html' },
+      // Blog posts built as standalone pages in public/blog
+      { source: '/blog/agent-voice', destination: '/blog/agent-voice/index.html' },
+      { source: '/blog/agent-voice/', destination: '/blog/agent-voice/index.html' },
     ];
   },
 };

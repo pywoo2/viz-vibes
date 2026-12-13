@@ -34,8 +34,13 @@ export default function BlogView({ initialSlug, onPostChange }: BlogViewProps) {
   const [commentName, setCommentName] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
+  // Standalone posts live in public/ and open as their own page.
   useEffect(() => {
-    if (!activePost) {
+    if (activePost?.href) window.location.assign(activePost.href);
+  }, [activePost]);
+
+  useEffect(() => {
+    if (!activePost || !activePost.notionId) {
       setRecordMap(null);
       setLikes(0);
       setLiked(false);
@@ -108,6 +113,10 @@ export default function BlogView({ initialSlug, onPostChange }: BlogViewProps) {
   };
 
   const openPost = (post: Post) => {
+    if (post.href) {
+      window.location.assign(post.href);
+      return;
+    }
     setActivePost(post);
     onPostChange?.(post.slug);
   };
@@ -208,7 +217,7 @@ export default function BlogView({ initialSlug, onPostChange }: BlogViewProps) {
         ) : (
           <ul className="blog-post-list">
             {posts.map((post) => (
-              <li key={post.notionId}>
+              <li key={post.slug}>
                 <button
                   className="blog-post-item"
                   onClick={() => openPost(post)}
