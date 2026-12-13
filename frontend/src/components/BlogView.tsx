@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, lazy, Suspense } from 'react';
+import { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import { posts, type Post } from '../lib/posts';
 import type { ExtendedRecordMap } from 'notion-types';
 
@@ -12,6 +12,27 @@ import 'react-notion-x/src/styles.css';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
 
+type BlueprintsApi = { mount: (o: { clip: HTMLElement; layer: HTMLElement; scroller: HTMLElement; content: HTMLElement }) => () => void };
+
+/** Load a script once and resolve when it has run. */
+function loadScript(src: string): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const existing = document.querySelector<HTMLScriptElement>(`script[data-src="${src}"]`);
+    if (existing) {
+      if (existing.dataset.loaded) resolve();
+      else existing.addEventListener('load', () => resolve());
+      return;
+    }
+    const s = document.createElement('script');
+    s.src = src;
+    s.dataset.src = src;
+    s.async = true;
+    s.onload = () => { s.dataset.loaded = '1'; resolve(); };
+    s.onerror = () => reject(new Error(`Failed to load ${src}`));
+    document.head.appendChild(s);
+  });
+}
+
 interface BlogViewProps {
   initialSlug?: string | null;
   onPostChange?: (slug: string | null) => void;
@@ -22,6 +43,11 @@ export default function BlogView({ initialSlug, onPostChange }: BlogViewProps) {
     initialSlug ? posts.find((p) => p.slug === initialSlug) ?? null : null
   );
   const [recordMap, setRecordMap] = useState<ExtendedRecordMap | null>(null);
+  const [htmlBody, setHtmlBody] = useState<string | null>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
+  const articleRef = useRef<HTMLDivElement>(null);
+  const clipRef = useRef<HTMLDivElement>(null);
+  const layerRef = useRef<HTMLDivElement>(null);
   const [loading, setLoading] = useState(false);
 
   // Likes
@@ -34,13 +60,10 @@ export default function BlogView({ initialSlug, onPostChange }: BlogViewProps) {
   const [commentName, setCommentName] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
-  // Standalone posts live in public/ and open as their own page.
   useEffect(() => {
-    if (activePost?.href) window.location.assign(activePost.href);
-  }, [activePost]);
-
-  useEffect(() => {
-    if (!activePost || !activePost.notionId) {
+    setRecordMap(null);
+    setHtmlBody(null);
+    if (!activePost) {
       setRecordMap(null);
       setLikes(0);
       setLiked(false);
@@ -48,14 +71,28 @@ export default function BlogView({ initialSlug, onPostChange }: BlogViewProps) {
       return;
     }
     setLoading(true);
-    fetch(`/api/notion?pageId=${activePost.notionId}`)
-      .then((r) => {
-        if (!r.ok) throw new Error(`Failed to load post (${r.status})`);
-        return r.json() as Promise<ExtendedRecordMap>;
-      })
-      .then((data) => setRecordMap(data))
-      .catch(() => setRecordMap(null))
-      .finally(() => setLoading(false));
+    if (activePost.notionId) {
+      fetch(`/api/notion?pageId=${activePost.notionId}`)
+        .then((r) => {
+          if (!r.ok) throw new Error(`Failed to load post (${r.status})`);
+          return r.json() as Promise<ExtendedRecordMap>;
+        })
+        .then((data) => setRecordMap(data))
+        .catch(() => setRecordMap(null))
+        .finally(() => setLoading(false));
+    } else if (activePost.bodyUrl) {
+      // Posts written outside Notion ship their body as static HTML from this repo.
+      fetch(activePost.bodyUrl)
+        .then((r) => {
+          if (!r.ok) throw new Error(`Failed to load post (${r.status})`);
+          return r.text();
+        })
+        .then((html) => setHtmlBody(html))
+        .catch(() => setHtmlBody(null))
+        .finally(() => setLoading(false));
+    } else {
+      setLoading(false);
+    }
 
     // Load likes
     fetch(`${API_URL}/api/blog/${activePost.slug}/likes`)
@@ -77,6 +114,54 @@ export default function BlogView({ initialSlug, onPostChange }: BlogViewProps) {
       setLiked(false);
     }
   }, [activePost]);
+
+  // HTML posts: syntax highlighting, copy buttons and the blueprint background.
+  useEffect(() => {
+    const article = articleRef.current;
+    if (!htmlBody || !article || !activePost) return;
+    // Highlight code, and again if React swaps the post's DOM out from under us.
+    const highlight = () => {
+      const hljs = (window as unknown as { hljs?: { highlightElement: (el: Element) => void } }).hljs;
+      article.querySelectorAll('pre code:not(.hljs)').forEach((el) => hljs?.highlightElement(el));
+    };
+    const observer = new MutationObserver(() => highlight());
+    loadScript('https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js')
+      .then(() => {
+        highlight();
+        observer.observe(article, { childList: true, subtree: true });
+      })
+      .catch(() => {});
+    const onClick = (e: MouseEvent) => {
+      const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('.copy');
+      if (!btn) return;
+      const code = btn.closest('.code')?.querySelector('code');
+      if (!code) return;
+      const done = (label: string) => {
+        btn.textContent = label;
+        setTimeout(() => { btn.textContent = 'Copy'; }, 1400);
+      };
+      navigator.clipboard?.writeText(code.textContent || '').then(() => done('Copied'), () => done('Copy failed'));
+    };
+    article.addEventListener('click', onClick);
+    let cleanup: (() => void) | undefined;
+    let cancelled = false;
+    const { clip, layer } = { clip: clipRef.current, layer: layerRef.current };
+    const scroller = contentRef.current;
+    if (activePost.blueprints && clip && layer && scroller) {
+      loadScript(activePost.blueprints)
+        .then(() => {
+          const api = (window as unknown as { vvBlueprints?: BlueprintsApi }).vvBlueprints;
+          if (!cancelled && api) cleanup = api.mount({ clip, layer, scroller, content: article });
+        })
+        .catch(() => {});
+    }
+    return () => {
+      cancelled = true;
+      observer.disconnect();
+      article.removeEventListener('click', onClick);
+      cleanup?.();
+    };
+  }, [htmlBody, activePost]);
 
   const handleLike = async () => {
     if (!activePost) return;
@@ -113,10 +198,6 @@ export default function BlogView({ initialSlug, onPostChange }: BlogViewProps) {
   };
 
   const openPost = (post: Post) => {
-    if (post.href) {
-      window.location.assign(post.href);
-      return;
-    }
     setActivePost(post);
     onPostChange?.(post.slug);
   };
@@ -133,7 +214,12 @@ export default function BlogView({ initialSlug, onPostChange }: BlogViewProps) {
 
   return (
     <div className="blog-view">
-      <div className="blog-content">
+      {activePost?.blueprints && htmlBody && (
+        <div className="blog-bp-clip" ref={clipRef} aria-hidden="true">
+          <div className="blog-bp-layer" ref={layerRef} />
+        </div>
+      )}
+      <div className="blog-content" ref={contentRef}>
         {activePost && (
           <button className="blog-back" onClick={closePost}>
             &larr; back
@@ -142,7 +228,7 @@ export default function BlogView({ initialSlug, onPostChange }: BlogViewProps) {
         {activePost ? (
           loading ? (
             <p className="blog-loading">loading...</p>
-          ) : recordMap ? (
+          ) : recordMap || htmlBody ? (
             <>
               {/* Like button at top of article */}
               <div className="blog-like-row">
@@ -155,16 +241,29 @@ export default function BlogView({ initialSlug, onPostChange }: BlogViewProps) {
                 </button>
               </div>
 
-              <div className="notion-page-wrapper">
-                <Suspense fallback={<p className="blog-loading">loading...</p>}>
-                  <NotionRenderer
-                    recordMap={recordMap}
-                    fullPage={false}
-                    darkMode={true}
-                    disableHeader={true}
-                  />
-                </Suspense>
-              </div>
+              {recordMap ? (
+                <div className="notion-page-wrapper">
+                  <Suspense fallback={<p className="blog-loading">loading...</p>}>
+                    <NotionRenderer
+                      recordMap={recordMap}
+                      fullPage={false}
+                      darkMode={true}
+                      disableHeader={true}
+                    />
+                  </Suspense>
+                </div>
+              ) : (
+                <article className="html-post" ref={articleRef}>
+                  <h1 className="html-post-title">{activePost.title}</h1>
+                  {activePost.illustrated && (
+                    <a className="html-post-illustrated" href={activePost.illustrated}>
+                      illustrated version &rarr;
+                    </a>
+                  )}
+                  {/* Trusted HTML built from this repo's own post source. */}
+                  <div dangerouslySetInnerHTML={{ __html: htmlBody ?? '' }} />
+                </article>
+              )}
 
               {/* Comments at bottom */}
               <div className="blog-engagement">

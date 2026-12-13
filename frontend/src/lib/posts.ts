@@ -1,8 +1,12 @@
 export interface Post {
   /** Notion page rendered inside the blog view. */
   notionId?: string;
-  /** A standalone page (in public/) opened directly instead of a Notion page. */
-  href?: string;
+  /** Static HTML body (in public/) rendered inside the blog view instead of a Notion page. */
+  bodyUrl?: string;
+  /** Script that draws the blueprint background for an HTML post. */
+  blueprints?: string;
+  /** Standalone illustrated version of the post. */
+  illustrated?: string;
   slug: string;
   title: string;
   date: string;
@@ -11,7 +15,9 @@ export interface Post {
 
 export const posts: Post[] = [
   {
-    href: '/blog/agent-voice',
+    bodyUrl: '/blog/agent-voice/body.html',
+    blueprints: '/blog/agent-voice/blueprints.js',
+    illustrated: '/blog/agent-voice',
     slug: 'agent-voice',
     title: 'I taught an agent my writing style by counting it',
     date: '2026-12-12',
