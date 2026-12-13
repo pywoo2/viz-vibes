@@ -274,6 +274,7 @@ export default function BlogView({ initialSlug, onPostChange }: BlogViewProps) {
               ) : (
                 <article className="html-post" ref={articleRef}>
                   <h1 className="html-post-title">{activePost.title}</h1>
+                  {activePost.subtitle && <p className="html-post-subtitle">{activePost.subtitle}</p>}
                   {activePost.illustrated && (
                     <a className="html-post-illustrated" href={activePost.illustrated}>
                       illustrated version &rarr;

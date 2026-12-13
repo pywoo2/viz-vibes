@@ -7,6 +7,8 @@ export interface Post {
   hidden?: boolean;
   /** Standalone illustrated version of the post. */
   illustrated?: string;
+  /** Line under the title of an HTML post. */
+  subtitle?: string;
   slug: string;
   title: string;
   date: string;
@@ -26,9 +28,9 @@ export const posts: Post[] = [
     bodyUrl: '/blog/agent-voice/body.html',
     illustrated: '/blog/agent-voice',
     slug: 'agent-voice',
-    title: 'Teaching an Agent to Write Like Me',
+    title: "Agents Don't Have to Write AI Slop",
     date: '2026-12-12',
-    description: 'Measuring my own writing with Python, comparing it to agents, and turning the gaps into a style policy.',
+    description: 'How I turned my own writing into rules an agent follows, and how you can do it too.',
   },
   {
     notionId: '3321eff1cf488087b71aebc4fab2e3bc',
