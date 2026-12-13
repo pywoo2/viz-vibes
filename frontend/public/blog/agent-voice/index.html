@@ -127,7 +127,10 @@ thead th { font: 600 12px/1.4 var(--mono); letter-spacing: .06em; text-transform
 
 .listen { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin: 0 0 28px; padding: 12px 14px; border: 1px solid var(--rule); border-radius: 12px; background: var(--veil); }
 .listen-label { font: 600 13px/1.4 var(--mono); color: var(--ink-soft); }
-.listen audio { width: 100%; max-width: 420px; height: 36px; }
+.listen audio { display: none; }
+.listen-btn { width: 36px; height: 36px; border-radius: 50%; border: 0; background: var(--accent); color: var(--paper); cursor: pointer; font-size: 13px; }
+.listen-bar { flex: 1 1 160px; height: 6px; border-radius: 3px; background: var(--rule); cursor: pointer; overflow: hidden; }
+.listen-bar span { display: block; height: 100%; width: 0; background: var(--accent); }
 
 .back { display: inline-block; font: 500 13px/1.4 var(--mono); color: var(--ink-soft); text-decoration: none; margin: 0 0 18px; }
 .back:hover { color: var(--accent); }
@@ -214,7 +217,7 @@ mark.colon { background: var(--accent); color: var(--paper); border-radius: 3px;
     <p class="eyebrow">Writing with agents · 12 Dec 2026</p>
     <h1>Agents Don&#x27;t Have to Write AI Slop</h1>
     <div class="like-row"><button type="button" class="like" id="like" aria-label="Like this post">♡ <span id="likes">0</span></button></div>
-    <div class="listen"><span class="listen-label">Listen to this post</span><audio controls preload="none" src="/blog/agent-voice/voiceover.mp3"></audio></div>
+    <div class="listen"><button type="button" class="listen-btn" aria-label="Play">&#9654;</button><span class="listen-label">Listen to this post</span><div class="listen-bar" role="slider" aria-label="Playback position" tabindex="0"><span></span></div><audio preload="none" src="/blog/agent-voice/voiceover.mp3"></audio></div>
 <p>I spent my flight from SFO to Frankfurt trying to teach an agent to write like me, because I wanted it to write up that whole process in my voice. The flight is the start of a short vacation, in between three months in the Bay Area for my new job at Fireworks and my move back to NYC. I used it to test an idea I had about agents and writing. You hand an agent a piece of writing you're proud of, and together you turn your style into a writing policy. That's one document of rules the agent reads before it writes anything. I chose an essay on my personal site as my sample, <a href="https://viz-vibes.com/#blog/rekindling-a-love" target="_blank" rel="noopener">Rekindling A Love</a>, about my relationship with running. So I opened Claude Code, an agent harness, and set out to measure that essay and keep testing rules until a draft sounded like me.</p>
 <figure class="stats"><figcaption>How far apart we were, before any rules</figcaption><div class="stat-row"><div class="stat"><div class="stat-big">13×</div><div class="stat-label">more colons</div><div class="stat-sub">6.7 vs 0.5 per 1,000 words</div></div><div class="stat"><div class="stat-big">2×</div><div class="stat-label">the contractions</div><div class="stat-sub">49 vs 24 per 1,000 words</div></div><div class="stat"><div class="stat-big">3.4×</div><div class="stat-label">fewer one-line paragraphs</div><div class="stat-sub">9% vs 31%</div></div><div class="stat"><div class="stat-big">0</div><div class="stat-label">exclamation marks</div><div class="stat-sub">I use 6.5 per 1,000 words</div></div></div><p class="stats-note">Three agents&#x27; free writing compared with my essay.</p></figure>
 <h2 id="before-any-drafts">Before any drafts</h2>
@@ -632,5 +635,17 @@ else: k[&quot;add-on phrase (\&quot;…away, alone in…\&quot;)&quot;]+=1</code
 })();
 </script>
 
+<script>
+(function () {
+  document.querySelectorAll('.listen').forEach(function (box) {
+    var a = box.querySelector('audio'), btn = box.querySelector('.listen-btn'), bar = box.querySelector('.listen-bar'), fill = bar.querySelector('span');
+    btn.addEventListener('click', function () { if (a.paused) a.play(); else a.pause(); });
+    a.addEventListener('play', function () { btn.innerHTML = '&#10074;&#10074;'; btn.setAttribute('aria-label', 'Pause'); });
+    a.addEventListener('pause', function () { btn.innerHTML = '&#9654;'; btn.setAttribute('aria-label', 'Play'); });
+    a.addEventListener('timeupdate', function () { if (a.duration) fill.style.width = (a.currentTime / a.duration * 100) + '%'; });
+    bar.addEventListener('click', function (e) { var r = bar.getBoundingClientRect(); var go = function () { a.currentTime = (e.clientX - r.left) / r.width * a.duration; }; if (a.duration) go(); else { a.addEventListener('loadedmetadata', go, { once: true }); a.load(); } });
+  });
+})();
+</script>
 </body>
 </html>

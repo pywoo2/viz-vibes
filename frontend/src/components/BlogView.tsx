@@ -167,9 +167,36 @@ export default function BlogView({ initialSlug, onPostChange }: BlogViewProps) {
       navigator.clipboard?.writeText(code.textContent || '').then(() => done('Copied'), () => done('Copy failed'));
     };
     article.addEventListener('click', onClick);
+    // Minimal voiceover player (no duration shown on purpose).
+    const listen = article.querySelector<HTMLElement>('.listen');
+    const audio = listen?.querySelector('audio');
+    const playBtn = listen?.querySelector<HTMLButtonElement>('.listen-btn');
+    const bar = listen?.querySelector<HTMLElement>('.listen-bar');
+    const fill = bar?.querySelector<HTMLElement>('span');
+    const onPlayClick = () => { if (!audio) return; if (audio.paused) void audio.play(); else audio.pause(); };
+    const onPlay = () => { if (playBtn) { playBtn.innerHTML = '&#10074;&#10074;'; playBtn.setAttribute('aria-label', 'Pause'); } };
+    const onPause = () => { if (playBtn) { playBtn.innerHTML = '&#9654;'; playBtn.setAttribute('aria-label', 'Play'); } };
+    const onTime = () => { if (audio && fill && audio.duration) fill.style.width = `${(audio.currentTime / audio.duration) * 100}%`; };
+    const onSeek = (e: MouseEvent) => {
+      if (!audio || !bar) return;
+      const r = bar.getBoundingClientRect();
+      const go = () => { audio.currentTime = ((e.clientX - r.left) / r.width) * audio.duration; };
+      if (audio.duration) go(); else { audio.addEventListener('loadedmetadata', go, { once: true }); audio.load(); }
+    };
+    playBtn?.addEventListener('click', onPlayClick);
+    audio?.addEventListener('play', onPlay);
+    audio?.addEventListener('pause', onPause);
+    audio?.addEventListener('timeupdate', onTime);
+    bar?.addEventListener('click', onSeek);
     return () => {
       observer.disconnect();
       article.removeEventListener('click', onClick);
+      playBtn?.removeEventListener('click', onPlayClick);
+      audio?.removeEventListener('play', onPlay);
+      audio?.removeEventListener('pause', onPause);
+      audio?.removeEventListener('timeupdate', onTime);
+      bar?.removeEventListener('click', onSeek);
+      audio?.pause();
     };
   }, [htmlBody, activePost, onPostChange]);
 
